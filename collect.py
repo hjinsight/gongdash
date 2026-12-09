@@ -10,6 +10,7 @@
 - 채용공고: 공공데이터포털 공공기관 채용정보 API https://apis.data.go.kr/1051000/recruitment
 - 심화 자료: curated/*.json (항목마다 출처 URL 포함)
 """
+import concurrent.futures
 import datetime
 import glob
 import json
@@ -32,7 +33,8 @@ ORG_SRC = ALIO + "/organ/organDisclosureList.do"
 STAT_SRC = ALIO + "/statisticsSearch/singleStatisticsSearch.do"
 JOB_VIEW = "https://job.alio.go.kr/recruitview.do?idx="  # 공고 상세 (전형단계별 선발·응시인원, 경쟁률)
 COMPET_CACHE = os.path.join(HERE, "cache", "compet.json")
-COMPET_MAX = 2500  # 한 번 실행에 새로 읽을 공고 수 상한 (나머지는 다음 실행에)
+COMPET_MAX = 6000  # 한 번 실행에 새로 읽을 공고 수 상한 (나머지는 다음 실행에)
+COMPET_WORKERS = 4  # 동시 요청 수 (잡알리오 부담을 줄이려 작게 유지)
 
 # 지표: [(보고서번호, 트리 경로에 포함될 문자열, 항목명)] - 앞 후보가 우선
 METRICS = {
@@ -224,18 +226,22 @@ def collect_compet(con):
         if not c or (not done and (end or "") >= recent and c["t"] < week_ago):
             todo.append(sn)
     print(f"  확인할 공고 {len(todo)}건 (이번 실행 최대 {COMPET_MAX}건)")
-    n = 0
-    for sn in todo[:COMPET_MAX]:
+    def fetch(sn):
+        time.sleep(0.3)
         try:
-            units = parse_compet(http(JOB_VIEW + str(sn)))
+            return sn, parse_compet(http(JOB_VIEW + str(sn)))
         except Exception as e:
             print("  건너뜀", sn, e)
-            continue
-        cache[str(sn)] = {"t": today.isoformat(), "u": units}
-        n += 1
-        if n % 200 == 0:
-            print(f"  {n}건 확인")
-        time.sleep(0.3)
+            return sn, None
+    n = 0
+    with concurrent.futures.ThreadPoolExecutor(COMPET_WORKERS) as ex:
+        for sn, units in ex.map(fetch, todo[:COMPET_MAX]):
+            if units is None:
+                continue
+            cache[str(sn)] = {"t": today.isoformat(), "u": units}
+            n += 1
+            if n % 500 == 0:
+                print(f"  {n}건 확인")
     os.makedirs(os.path.dirname(COMPET_CACHE), exist_ok=True)
     with open(COMPET_CACHE, "w", encoding="utf-8") as f:
         json.dump(cache, f, ensure_ascii=False, separators=(",", ":"))

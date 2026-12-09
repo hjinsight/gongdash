@@ -48,7 +48,7 @@
   {
    "section": "필기",
    "year": "",
-   "content": "자료 없음 (검색 범위: 링커리어 필기후기·합격후기, 네이버 블로그, 뉴스 — 사학연금 NCS 문항 수·시간·전공 과목을 밝힌 2024~2026년 후기 미확인)",
+   "content": "자료 없음 (검색 범위: 링커리어 필기후기(검색 결과는 국민연금·공무원연금 후기뿐), 네이버 블로그, 뉴스 — 사학연금 문항 수·시간을 밝힌 2024~2026년 후기 미확인)",
    "source_name": "링커리어 「사학연금 필기 관련 공고」",
    "source_url": "https://media-cdn.linkareer.com/activity_manager/applications/547077"
   },
@@ -97,7 +97,7 @@
   {
    "section": "경쟁률",
    "year": "",
-   "content": "자료 없음 (검색 범위: 뉴스, 링커리어, 잡알리오/알리오(접속 불가), 자소설닷컴(접속 실패) — 2024~2026년 지원자 수·경쟁률 수치 미확인)",
+   "content": "자료 없음 (검색 범위: 뉴스(아시아경제 등), 링커리어, 정책브리핑 채용정보, 2026 신입 공고문, 잡알리오/알리오(접속 불가), 자소설닷컴(접속 실패) — 2024~2026년 지원자 수·경쟁률 수치 미확인)",
    "source_name": "아시아경제 「사학연금, 신규직원 대상 맞춤형 청렴교육」",
    "source_url": "https://vcore.asiae.co.kr/article/2024072316145618240"
   },
@@ -107,6 +107,48 @@
    "content": "[뉴스]\n· 2024년 정원의 10.4% 수준에 달하는 청년을 정규직으로 신규 채용 (일자리 창출 지원 유공 대통령 표창 관련 기사)",
    "source_name": "아시아경제 「김훈중 사학연금 상임이사, '일자리 창출 지원 유공' 대통령 표창 수상」",
    "source_url": "https://vcore.asiae.co.kr/article/2025091117214407499"
+  },
+  {
+   "section": "경쟁률",
+   "year": "2026 상반기",
+   "content": "[공고 기준]\n· 2026년 정규직 신입(일반경쟁) 채용인원: 사무직 5급 사무행정 16명, 건축 1명, 기계 1명 (합계 18명)\n· 접수 2026.05.07~05.19 (tp.careerlink.kr)\n· 지원자 수·경쟁률은 공고에 미기재",
+   "source_name": "사학연금 공고문(PDF) 「2026년도 정규직 신입(일반경쟁) 채용 공고」",
+   "source_url": "https://mmtmwsjqwradduoooabo.supabase.co/storage/v1/object/public/attachments/8979a227-8b0f-44b4-aec3-9bc0cda1eefc/30d6c61f-a149-4305-864a-43883d62cb3f_3ac3b513.pdf"
+  },
+  {
+   "section": "전형",
+   "year": "2026 상반기",
+   "content": "[공고 기준]\n· 서류: 채용인원 30배수 선발 (정량 65점 + 자기소개서 35점)\n· 사무행정 서류 배점: 직무관련 자격증 35, 한국사·한국어 10, 영어 20, 자기소개서 35 / 건축·기계: 자격증 45, 영어 20, 자기소개서 35\n· 필기: 3배수 (분야별 모집인원 1명이면 5배수), 2026.06.14 시행\n· 필기 합격자 대상 온라인 인성검사·사전 인터뷰 (면접 참고자료, 미응시 시 면접 불가)\n· 1차면접: 1.5배수 (모집인원 1명이면 3배수) / 2차면접: 1배수\n· 각 전형 평가점수(가산점 포함) 60점 미만은 합격 배수에서 제외",
+   "source_name": "사학연금 공고문(PDF) 「2026년도 정규직 신입(일반경쟁) 채용 공고」",
+   "source_url": "https://mmtmwsjqwradduoooabo.supabase.co/storage/v1/object/public/attachments/8979a227-8b0f-44b4-aec3-9bc0cda1eefc/30d6c61f-a149-4305-864a-43883d62cb3f_3ac3b513.pdf"
+  },
+  {
+   "section": "필기",
+   "year": "2026 상반기",
+   "content": "[공고 기준]\n· 직업기초능력평가 50점 + 직무수행능력평가 50점\n· 직업기초능력: 객관식 평가 (공통 주제 + 분야별 주제)\n· 직무수행능력: 시사상식 및 논제에 대한 직무 논술 평가\n· 과락: 가산점 포함 60점 미만 제외\n· 문항 수·시간은 공고에 미기재",
+   "source_name": "사학연금 공고문(PDF) 「2026년도 정규직 신입(일반경쟁) 채용 공고」",
+   "source_url": "https://mmtmwsjqwradduoooabo.supabase.co/storage/v1/object/public/attachments/8979a227-8b0f-44b4-aec3-9bc0cda1eefc/30d6c61f-a149-4305-864a-43883d62cb3f_3ac3b513.pdf"
+  },
+  {
+   "section": "면접",
+   "year": "2026 상반기",
+   "content": "[공고 기준]\n· 1차면접: 복합(PT 및 토론)면접 50점 + 구술면접 50점 — 직업기초능력·직무수행능력·태도 평가\n· 2차면접: 구술면접 100점 — 인성 및 조직적합성 중심 평가",
+   "source_name": "사학연금 공고문(PDF) 「2026년도 정규직 신입(일반경쟁) 채용 공고」",
+   "source_url": "https://mmtmwsjqwradduoooabo.supabase.co/storage/v1/object/public/attachments/8979a227-8b0f-44b4-aec3-9bc0cda1eefc/30d6c61f-a149-4305-864a-43883d62cb3f_3ac3b513.pdf"
+  },
+  {
+   "section": "가산점",
+   "year": "2026 상반기",
+   "content": "[공고 기준]\n· 법정가점: 취업지원대상자 5~10점\n· 우대: 장애인 10점, 청년·저소득층·다문화가정·북한이탈주민·경력단절여성·자립준비청년·AI 활용역량우수자·인턴수료 각 3점\n· 우대 가점은 최대 10점 한도 중복 적용 (법정가점 별도)\n· 전형별 만점 대비 40% 이상 득점자에게만 적용",
+   "source_name": "사학연금 공고문(PDF) 「2026년도 정규직 신입(일반경쟁) 채용 공고」",
+   "source_url": "https://mmtmwsjqwradduoooabo.supabase.co/storage/v1/object/public/attachments/8979a227-8b0f-44b4-aec3-9bc0cda1eefc/30d6c61f-a149-4305-864a-43883d62cb3f_3ac3b513.pdf"
+  },
+  {
+   "section": "자소서",
+   "year": "2026 상반기",
+   "content": "[공고 기준]\n· 자기소개서는 서류 정성평가 35점, 외부위원 2명 이상 교차 평가\n· 문항 원문·글자수는 공고문에 미기재",
+   "source_name": "사학연금 공고문(PDF) 「2026년도 정규직 신입(일반경쟁) 채용 공고」",
+   "source_url": "https://mmtmwsjqwradduoooabo.supabase.co/storage/v1/object/public/attachments/8979a227-8b0f-44b4-aec3-9bc0cda1eefc/30d6c61f-a149-4305-864a-43883d62cb3f_3ac3b513.pdf"
   }
  ]
 }

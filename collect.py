@@ -307,6 +307,40 @@ def load_curated(con):
     print("심화 자료", n, "건 반영")
 
 
+# 직렬군: 기관마다 다른 직렬 이름을 비슷한 것끼리 묶는다 (공고의 NCS 대분류 + 직렬명 키워드)
+JOB_GROUPS = [
+    ("사무·행정", ("경영.회계.사무",), r"사무|행정|경영|회계|재무|법정|상경"),
+    ("IT·전산", ("정보통신",), r"전산|정보통신|정보기술|ICT|(?<![A-Za-z])IT(?![A-Za-z])|데이터|통신|소프트웨어"),
+    ("전기·전자", ("전기.전자",), r"전기|전자|배전|송변전"),
+    ("기계", ("기계",), r"기계|차량"),
+    ("토목·건축", ("건설",), r"토목|건축|건설|조경|측량"),
+    ("화학·환경", ("화학.바이오", "환경.에너지.안전"), r"화학|환경|수질|대기"),
+    ("보건·복지", ("보건.의료", "사회복지.종교"), r"간호|요양|보건|의료|약무|복지"),
+    ("운전·운송", ("운전.운송",), r"운전|승무|운송|관제"),
+]
+
+
+def job_groups(text, ncs=""):
+    ncs_set = set((ncs or "").split(","))
+    return [g for g, codes, pat in JOB_GROUPS if ncs_set & set(codes) or re.search(pat, text or "")]
+
+
+def curated_groups(e, org_name):
+    """심화 자료 한 건의 직렬: 본문 첫 [대괄호] 표시와 출처 제목에서 판단 (기관명은 빼고). 없으면 공통."""
+    tag = re.match(r"\s*\[([^\]]*)\]", e["content"] or "")
+    src = re.sub(r"\[[^\]]*\]", "", e["source_name"] or "").replace(org_name, "")
+    return job_groups((tag.group(1) if tag else "") + " " + src)
+
+
+def compact_units(units, post_groups):
+    """[모집단위, 1차 응시, 최종 선발, 경쟁률, 직렬군]"""
+    out = []
+    for u in units:
+        f, l = u["stages"][0], next((st for st in u["stages"] if st[0] == "최종"), None)
+        out.append([u["unit"], f[2], l[1] if l else None, u["ratio"], job_groups(u["unit"]) or post_groups])
+    return out
+
+
 def export(con):
     """대시보드용 data.js 생성"""
     con.row_factory = sqlite3.Row
@@ -330,16 +364,21 @@ def export(con):
         o["stats"] = stats.get(o["apba_id"], {})
         o["post_count"] = len(ps)
         o["regular_count"] = len(regular)
+        for p in ps:
+            p["g"] = job_groups(p["title"], p["ncs"])
+        o["jobs"] = [g for g, _, _ in JOB_GROUPS if any(g in p["g"] for p in ps)]
         o["recent_posts"] = [{k: p[k] for k in ("title", "begin", "end", "hire_type", "recruit_se", "headcount",
-                                                 "source_url")} for p in ps[:5]]
+                                                 "source_url", "g")} for p in ps[:30]]
         o["latest_regular"] = ({k: ref[0][k] for k in ("title", "begin", "process", "pref_cond", "pref_detail",
                                                          "source_url")} if ref else None)
         o["curated"] = cur.get(o["apba_id"], [])
-        # 경쟁률: 결과가 공개된 최근 정규직 공고 5건 (일반 신입 공고 우선)
+        for e in o["curated"]:
+            e["g"] = curated_groups(e, o["name"])
+        # 경쟁률: 결과가 공개된 최근 정규직 공고 10건 (일반 신입 공고 우선)
         withc = [p for p in regular if p["sn"] in comp]
         withc.sort(key=lambda p: (p not in general, -int(p["begin"] or 0)))
         o["compet"] = [{"title": p["title"], "begin": p["begin"], "url": JOB_VIEW + str(p["sn"]),
-                        "units": comp[p["sn"]]} for p in withc[:5]]
+                        "units": compact_units(comp[p["sn"]], p["g"])} for p in withc[:10]]
         out.append(o)
     meta = {"generated_at": datetime.datetime.now().isoformat(timespec="minutes"),
             "sources": {"org": ORG_SRC, "stat": STAT_SRC, "posting": RECRUIT_API}}

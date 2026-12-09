@@ -1,0 +1,8 @@
+config.txt
+gongdash.db
+gongdash.db-journal
+data.js
+raw/
+site/
+*.png
+__pycache__/

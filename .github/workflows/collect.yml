@@ -1,0 +1,47 @@
+# 매일 새벽 5시(한국시간) 자동 수집 후 GitHub Pages에 배포
+name: 자동 수집·배포
+on:
+  schedule:
+    - cron: "0 20 * * *"   # UTC 20:00 = KST 05:00
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 접속 확인
+        run: |
+          curl -s -o /dev/null -w "alio %{http_code}\n" https://www.alio.go.kr/ || true
+          curl -s -o /dev/null -w "data.go.kr %{http_code}\n" "https://apis.data.go.kr/1051000/recruitment/list" || true
+      - name: 수집
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          echo "DATA_GO_KR_KEY=$DATA_GO_KR_KEY" > config.txt
+          python collect.py
+          rm config.txt
+          mkdir -p site && cp index.html data.js site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: collect
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

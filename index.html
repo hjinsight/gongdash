@@ -92,6 +92,8 @@
   table.mini th,table.mini td{padding:5px 6px;border-bottom:1px solid var(--rule2);text-align:right}
   table.mini th:first-child,table.mini td:first-child{text-align:left;color:var(--ink2)}
   table.mini thead th{color:var(--muted);font-weight:500}
+  .cp{margin-bottom:18px}.cp .ttl{font-size:13px}.cp .ttl .d{color:var(--muted);font-size:12px;margin-right:8px}
+  .cp table.mini{margin-top:6px}.cp td.r{font-weight:600;color:var(--ink)}
 
   .flow{display:flex;flex-wrap:wrap;align-items:center;margin-bottom:12px}
   .step{border:1px solid var(--ink);padding:6px 12px;font-weight:600;font-size:13px;background:#fff}
@@ -189,6 +191,25 @@ function curatedBlock(o, section, byYear){
   return `<ul class="items">${es.map(e=>`<li>${byYear&&e.year?`<span class="yr">${esc(e.year)}</span>`:''}<span class="pre">${esc(e.content)}</span>${srcLine(e.source_name,e.source_url)}</li>`).join('')}</ul>`;
 }
 
+// 잡알리오 '전형단계별 채용정보': 1차 응시인원 ÷ 최종 선발인원
+const unitRatio = u => { const f=u.stages[0], l=u.stages.find(s=>s[0]==='최종'); return u.ratio || (f&&l&&f[2]&&l[1] ? f[2]/l[1] : null); };
+function postRatio(c){
+  let a=0, sel=0;
+  c.units.forEach(u=>{ const f=u.stages[0], l=u.stages.find(s=>s[0]==='최종'); if(f&&l&&f[2]&&l[1]){a+=f[2]; sel+=l[1];} });
+  return sel ? a/sel : null;
+}
+const ymd = d => String(d||'').replace(/(\d{4})(\d\d)(\d\d)/,'$1.$2.$3');
+function competBlock(o){
+  const cp=(o.compet||[]).slice(0,3);
+  if(!cp.length) return '';
+  return cp.map(c=>{ const r=postRatio(c);
+    return `<div class="cp"><div class="ttl"><span class="d num">${esc(ymd(c.begin))}</span><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a>${r?` · <b class="num">전체 ${r.toFixed(1)} : 1</b>`:''}</div>
+    <table class="mini num"><thead><tr><th>모집단위</th><th>지원(1차 응시)</th><th>최종 선발</th><th>경쟁률</th></tr></thead><tbody>${
+      c.units.map(u=>{ const f=u.stages[0], l=u.stages.find(s=>s[0]==='최종'), ur=unitRatio(u);
+        return `<tr><td>${esc(u.unit)}</td><td>${f&&f[2]!=null?f[2].toLocaleString()+'명':'–'}</td><td>${l&&l[1]!=null?l[1].toLocaleString()+'명':'–'}</td><td class="r">${ur?ur.toFixed(1)+' : 1':'–'}</td></tr>`}).join('')
+    }</tbody></table></div>`}).join('') + srcLine('잡알리오 공고별 전형단계별 채용정보 (선발·응시인원)','https://job.alio.go.kr/');
+}
+
 function barChart(series, label){
   if(!series||!series.length) return `<div class="chart"><h4>${label}</h4>${NA}</div>`;
   const unit=series[0][2], W=300, H=80, n=series.length, slot=W/n, bw=Math.min(26,slot-8);
@@ -235,6 +256,7 @@ function renderDetail(){
   const yrs=[...new Set(fin.flatMap(m=>(o.stats[m]||[]).map(x=>x[0])))].filter(y=>y<CUR_YEAR).sort().slice(-3);
   const finTable = yrs.length?`<table class="mini num"><thead><tr><th>단위: 원</th>${yrs.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>${
     fin.map(m=>`<tr><td>${lab[m]}</td>${yrs.map(y=>{const v=(o.stats[m]||[]).find(x=>x[0]===y);return `<td>${v?won(v[1],v[2]):'–'}</td>`}).join('')}</tr>`).join('')}</tbody></table>`:'';
+  const cr0=(o.compet||[]).find(c=>postRatio(c)), cr=cr0?[postRatio(cr0),cr0.begin]:null;
   const home=o.homepage?(/^https?:/.test(o.homepage)?o.homepage:'http://'+o.homepage):'';
 
   $('detail').innerHTML = `
@@ -248,6 +270,7 @@ function renderDetail(){
       <div class="fact"><b>${emp?Math.round(emp[1]).toLocaleString()+'명':'–'}</b>임직원 수${emp?' ('+emp[0]+')':''}</div>
       <div class="fact"><b>${hires?Math.round(hires[1]).toLocaleString()+'명':'–'}</b>일반정규직 신규채용${hires?' ('+hires[0]+')':''}</div>
       <div class="fact"><b>${o.post_count.toLocaleString()}건</b>최근 3년 채용공고</div>
+      <div class="fact"><b>${cr?cr[0].toFixed(1)+' : 1':'–'}</b>최근 경쟁률${cr?' ('+esc(ymd(cr[1]).slice(0,7))+' 공고)':''}</div>
       <div class="fact"><b>${debt}</b>부채비율</div>
       <div class="fact"><b>${home?`<a href="${esc(home)}" target="_blank" rel="noopener">홈페이지</a>`:'–'}</b>${o.founded?'설립 '+esc(String(o.founded).slice(0,4)):''}</div>
     </div>
@@ -277,7 +300,8 @@ function renderDetail(){
         <td>${p.source_url?`<a href="${esc(p.source_url)}" target="_blank" rel="noopener">${esc(p.title)}</a>`:esc(p.title)}</td>
         <td class="t">${esc(p.hire_type||'')}${p.headcount?` · ${p.headcount}명`:''}</td></tr>`).join('')}</table>
         ${srcLine('공공데이터포털 공공기관 채용정보 (잡알리오)','https://job.alio.go.kr/')}`:NA)+
-      `<h3 style="margin:18px 0 8px;font-size:13px"><span class="no">경쟁률</span></h3>`+curatedBlock(o,'경쟁률',true))}
+      `<h3 style="margin:18px 0 8px;font-size:13px"><span class="no">경쟁률</span></h3>`+
+      ((o.compet||[]).length ? competBlock(o)+(has(o,'경쟁률')?curatedBlock(o,'경쟁률',true):'') : curatedBlock(o,'경쟁률',true)),true)}
   </div>`;
   document.querySelectorAll('[data-tip]').forEach(el=>{
     el.addEventListener('mousemove',e=>{const t=$('tip');t.textContent=el.dataset.tip;t.style.display='block';t.style.left=e.clientX+12+'px';t.style.top=e.clientY-30+'px';});

@@ -30,6 +30,9 @@ UA = {"User-Agent": "Mozilla/5.0 (gongdash personal collector)"}
 
 ORG_SRC = ALIO + "/organ/organDisclosureList.do"
 STAT_SRC = ALIO + "/statisticsSearch/singleStatisticsSearch.do"
+JOB_VIEW = "https://job.alio.go.kr/recruitview.do?idx="  # 공고 상세 (전형단계별 선발·응시인원, 경쟁률)
+COMPET_CACHE = os.path.join(HERE, "cache", "compet.json")
+COMPET_MAX = 2500  # 한 번 실행에 새로 읽을 공고 수 상한 (나머지는 다음 실행에)
 
 # 지표: [(보고서번호, 트리 경로에 포함될 문자열, 항목명)] - 앞 후보가 우선
 METRICS = {
@@ -83,6 +86,8 @@ def schema(con):
       pref_cond TEXT, pref_detail TEXT, process TEXT, qualification TEXT, source_url TEXT);
     CREATE TABLE IF NOT EXISTS curated(
       apba_id TEXT, section TEXT, year TEXT, content TEXT, source_name TEXT, source_url TEXT, checked_at TEXT);
+    CREATE TABLE IF NOT EXISTS compet(
+      sn INTEGER PRIMARY KEY, units TEXT, fetched TEXT);
     CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
     """)
 
@@ -179,6 +184,72 @@ def collect_postings(con, key):
         time.sleep(0.5)
 
 
+def parse_compet(html):
+    """공고 상세의 '전형단계별 채용정보' 표 -> [{unit, stages:[[단계, 선발, 응시, 확정일]], ratio}]"""
+    m = re.search(r'<div id="tab-2"[^>]*>(.*?)</div>', html, re.S)
+    if not m:
+        return []
+    num = lambda t: int(re.sub(r"\D", "", t)) if re.search(r"\d", t) else None
+    units = []
+    for tb in re.findall(r"<table.*?</table>", m.group(1), re.S):
+        name = re.search(r'class="interviewName">(.*?)</th>', tb, re.S)
+        stages, ratio = [], None
+        for tr in re.findall(r"<tr>(.*?)</tr>", tb, re.S):
+            tds = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", td)).strip() for td in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+            if len(tds) == 4:
+                stages.append([tds[0], num(tds[1]), num(tds[2]), tds[3]])
+            elif len(tds) == 2 and tds[0] == "경쟁률":
+                r = re.search(r"([\d.,]+)\s*대\s*1", tds[1])
+                ratio = float(r.group(1).replace(",", "")) if r else None
+        if stages:
+            units.append({"unit": re.sub(r"<[^>]+>|\s+", " ", name.group(1)).strip() if name else "",
+                          "stages": stages, "ratio": ratio})
+    return units
+
+
+def collect_compet(con):
+    """잡알리오 공고 상세에서 정규직 공고의 전형단계별 인원·경쟁률 수집 (cache/compet.json 에 누적)"""
+    print("[4/4] 경쟁률 (잡알리오 공고 상세)")
+    cache = json.load(open(COMPET_CACHE, encoding="utf-8")) if os.path.exists(COMPET_CACHE) else {}
+    today = datetime.date.today()
+    recent = (today - datetime.timedelta(days=180)).strftime("%Y%m%d")
+    week_ago = (today - datetime.timedelta(days=7)).isoformat()
+    todo = []
+    for sn, ht, end in con.execute('SELECT sn, hire_type, "end" FROM posting ORDER BY begin DESC'):
+        if "정규직" not in (ht or "").split(",") or (end or "") >= today.strftime("%Y%m%d"):
+            continue  # 정규직 공고 중 접수가 끝난 것만
+        c = cache.get(str(sn))
+        done = c and any(st[0] == "최종" for u in c["u"] for st in u["stages"])
+        # 결과가 아직 없고 최근 공고면 일주일마다 다시 확인
+        if not c or (not done and (end or "") >= recent and c["t"] < week_ago):
+            todo.append(sn)
+    print(f"  확인할 공고 {len(todo)}건 (이번 실행 최대 {COMPET_MAX}건)")
+    n = 0
+    for sn in todo[:COMPET_MAX]:
+        try:
+            units = parse_compet(http(JOB_VIEW + str(sn)))
+        except Exception as e:
+            print("  건너뜀", sn, e)
+            continue
+        cache[str(sn)] = {"t": today.isoformat(), "u": units}
+        n += 1
+        if n % 200 == 0:
+            print(f"  {n}건 확인")
+        time.sleep(0.3)
+    os.makedirs(os.path.dirname(COMPET_CACHE), exist_ok=True)
+    with open(COMPET_CACHE, "w", encoding="utf-8") as f:
+        json.dump(cache, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"  새로 확인 {n}건, 누적 {len(cache)}건")
+
+
+def load_compet(con):
+    con.execute("DELETE FROM compet")
+    if os.path.exists(COMPET_CACHE):
+        for sn, c in json.load(open(COMPET_CACHE, encoding="utf-8")).items():
+            if c["u"]:
+                con.execute("INSERT INTO compet VALUES(?,?,?)", (int(sn), json.dumps(c["u"], ensure_ascii=False), c["t"]))
+
+
 def load_raw(con):
     """브라우저로 받아 둔 raw/*.json 으로 DB 채우기 (python collect.py raw)"""
     raw = os.path.join(HERE, "raw")
@@ -240,6 +311,7 @@ def export(con):
         posts.setdefault(r["apba_id"], []).append(dict(r))
     for r in con.execute("SELECT * FROM curated"):
         cur.setdefault(r["apba_id"], []).append(dict(r))
+    comp = {r["sn"]: json.loads(r["units"]) for r in con.execute("SELECT * FROM compet")}
     out = []
     for r in con.execute("SELECT * FROM org ORDER BY name"):
         o = dict(r)
@@ -257,6 +329,11 @@ def export(con):
         o["latest_regular"] = ({k: ref[0][k] for k in ("title", "begin", "process", "pref_cond", "pref_detail",
                                                          "source_url")} if ref else None)
         o["curated"] = cur.get(o["apba_id"], [])
+        # 경쟁률: 결과가 공개된 최근 정규직 공고 5건 (일반 신입 공고 우선)
+        withc = [p for p in regular if p["sn"] in comp]
+        withc.sort(key=lambda p: (p not in general, -int(p["begin"] or 0)))
+        o["compet"] = [{"title": p["title"], "begin": p["begin"], "url": JOB_VIEW + str(p["sn"]),
+                        "units": comp[p["sn"]]} for p in withc[:5]]
         out.append(o)
     meta = {"generated_at": datetime.datetime.now().isoformat(timespec="minutes"),
             "sources": {"org": ORG_SRC, "stat": STAT_SRC, "posting": RECRUIT_API}}
@@ -285,11 +362,13 @@ def main():
             collect_stats(con)
             collect_postings(con, key)
             con.commit()
+            collect_compet(con)
         except Exception as e:
             con.rollback()
             print("수집 실패, 이전 데이터 유지:", e)
             sys.exit(1)
-    load_curated(con); con.commit()
+    load_curated(con)
+    load_compet(con); con.commit()
     export(con)
     con.close()
 

@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
 permissions:
-  contents: read
+  contents: write   # 경쟁률 캐시(cache/compet.json) 저장
   pages: write
   id-token: write
 concurrency:
@@ -33,6 +33,12 @@ jobs:
           python collect.py
           rm config.txt
           mkdir -p site && cp index.html data.js site/
+      - name: 경쟁률 캐시 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cache/compet.json
+          git diff --cached --quiet || (git commit -m "경쟁률 캐시 갱신" && git pull --rebase && git push)
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

@@ -39,13 +39,6 @@
    "source_url": "https://jasoseol.com/companies/3713/analytics"
   },
   {
-   "section": "필기",
-   "year": "",
-   "content": "자료 없음 (검색 범위: 웹검색, 링커리어, 캐치; 확인된 2024년 박사급 공고는 필기 없이 서류-면접-채용세미나 구성)",
-   "source_name": "서울대 아시아연구소 게시 「대외경제정책연구원 채용공고문」",
-   "source_url": "https://snuac.snu.ac.kr/2015_snuac/wp-content/uploads/2024/06/대외경제정책연구원-채용공고문-정규직-박사급-채용일본동아시아팀-인도남아시아팀.pdf"
-  },
-  {
    "section": "자소서",
    "year": "",
    "content": "자료 없음 (검색 범위: 웹검색, 링커리어 커뮤니티, 자소서닷컴 채용목록; 문항은 로그인 필요 또는 2024-2026 자료 미확인)",
@@ -53,11 +46,18 @@
    "source_url": "https://jasoseol.com/companies/3713/careers"
   },
   {
+   "section": "필기",
+   "year": "2026",
+   "content": "[공고 기준] 임시직 행정원급(기획조정팀, 육아휴직 대체) 1명\n· 전형: 1차 서류 - 2차 필기 - 3차 면접\n· 필기전형: 평가항목 직무적합성·수행능력·전문성, 최종합격자 대비 5배수 이내 선발, 2026.5.13.(수) 이전 시행 예정\n· 접수 2026.4.8~4.22\n· 문항 수·시간·과락 기준은 공고에 없음",
+   "source_name": "대외경제정책연구원 임시직 행정원급(기획조정팀) 채용공고 PDF",
+   "source_url": "https://mmtmwsjqwradduoooabo.supabase.co/storage/v1/object/public/attachments/03835c7f-5437-437c-9e42-14591b733232/6628fe15-5086-44c6-8ee3-8c44c19ef6f3_a5e29c7c.pdf"
+  },
+  {
    "section": "면접",
-   "year": "",
-   "content": "자료 없음 (검색 범위: 웹검색, 링커리어 합격후기; 2024-2026 KIEP 면접 후기 미확인. 공고상 면접은 연구 역량·의사소통 능력·조직적합성 평가)",
-   "source_name": "자소서닷컴 「대외경제정책연구원 채용정보」",
-   "source_url": "https://jasoseol.com/companies/3713/careers"
+   "year": "2024",
+   "content": "[후기] 캐치 면접후기 페이지 메타 설명의 최신 질문: \"세종에서 근무해야 하는데 괜찮은가. 거주지역이 어디인가.\" (본문 후기는 비공개/미등록)",
+   "source_name": "캐치 「대외경제정책연구원 면접후기 1건, 기출질문 3건 - 2024년 합격TIP 추천답변」",
+   "source_url": "https://m.catch.co.kr/Comp/InterviewReview/073093"
   }
  ]
 }

@@ -207,12 +207,12 @@ function renderListNames(){
   $('listNames').innerHTML=Object.keys(lists).sort((a,b)=>a.localeCompare(b,'ko')).map(n=>`<option value="${esc(n)}">${lists[n].length}개</option>`).join('');
 }
 // 기기 간 공유: Supabase 주소·공개(anon) 키를 채우면 켜집니다. 비워 두면 이 브라우저에만 저장합니다. (sync/setup.sql 참고)
-const SYNC={url:'',key:''};
+const SYNC={url:'https://geothuracoqxttawdgao.supabase.co',key:'sb_publishable_GKkznQYSzXewGhI6H3OXeg_EY3p6FcS'};
 const cloud=!!(SYNC.url&&SYNC.key);
 if(cloud){ $('listPw').style.display=''; $('syncNote').textContent='이름+비밀번호로 저장하면 다른 컴퓨터에서도 같은 이름·비밀번호로 불러올 수 있습니다.'; }
 else $('syncNote').textContent='이 브라우저에만 저장됩니다 (기기 간 공유는 아직 설정 전).';
 const pwHash = async (n,pw) => [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gongdash:'+n+':'+pw)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-const rpc = async (fn,args) => { const r=await fetch(SYNC.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SYNC.key,Authorization:'Bearer '+SYNC.key,'Content-Type':'application/json'},body:JSON.stringify(args)}); if(!r.ok) throw new Error(r.status); return r.json(); };
+const rpc = async (fn,args) => { const r=await fetch(SYNC.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SYNC.key,'Content-Type':'application/json'},body:JSON.stringify(args)}); if(!r.ok) throw new Error(r.status); return r.json(); };
 const nm = () => $('listName').value.trim();
 $('listSave').addEventListener('click',async()=>{
   const n=nm(); if(!n){ $('listName').focus(); return; }
